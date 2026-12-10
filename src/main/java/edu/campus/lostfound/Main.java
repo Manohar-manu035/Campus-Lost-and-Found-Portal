@@ -1,215 +1,279 @@
 package edu.campus.lostfound;
 
-import javax.swing.*;
-import javax.swing.table.DefaultTableModel;
-import java.awt.*;
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpServer;
+
 import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
+/*
+ * Campus Lost and Found Portal
+ * Java handles the application logic and file storage.
+ * HTML and CSS provide the website interface.
+ */
 public class Main {
+    private static final int PORT = 8080;
     private static final Path DATA_FILE = Path.of("items.txt");
+    private static final Path HTML_FILE = Path.of("src/main/resources/static/index.html");
+    private static final Path CSS_FILE = Path.of("src/main/resources/static/style.css");
+
     private final List<Item> items = new ArrayList<>();
-    private final DefaultTableModel model;
-    private final JTable table;
-    private final JTextField itemName = new JTextField(16);
-    private final JTextField category = new JTextField(16);
-    private final JTextField location = new JTextField(16);
-    private final JTextField contact = new JTextField(16);
-    private final JTextField search = new JTextField(16);
-    private final JComboBox<String> type = new JComboBox<>(new String[]{"Lost", "Found"});
 
     public Main() {
         loadItems();
+    }
 
-        JFrame frame = new JFrame("Campus Lost and Found Portal");
-        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.setSize(900, 620);
-        frame.setMinimumSize(new Dimension(760, 520));
-        frame.setLocationRelativeTo(null);
-        frame.getContentPane().setBackground(new Color(245, 247, 251));
-        frame.setLayout(new BorderLayout(12, 12));
+    public static void main(String[] args) throws IOException {
+        Main portal = new Main();
 
-        JLabel heading = new JLabel("CAMPUS LOST & FOUND", SwingConstants.CENTER);
-        heading.setFont(new Font("Arial", Font.BOLD, 25));
-        heading.setForeground(new Color(31, 55, 85));
-        heading.setBorder(BorderFactory.createEmptyBorder(18, 10, 8, 10));
-        frame.add(heading, BorderLayout.NORTH);
+        // HttpServer is included with the JDK. No web framework is needed.
+        HttpServer server = HttpServer.create(new InetSocketAddress(PORT), 0);
+        server.createContext("/", portal::handleRequest);
+        server.start();
 
-        JPanel form = new JPanel(new GridLayout(5, 2, 10, 10));
-        form.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createTitledBorder("Report a Lost or Found Item"),
-                BorderFactory.createEmptyBorder(10, 12, 10, 12)));
-        form.setBackground(Color.WHITE);
-        addField(form, "Report type:", type);
-        addField(form, "Item name:", itemName);
-        addField(form, "Category:", category);
-        addField(form, "Last seen / found location:", location);
-        addField(form, "Contact details:", contact);
+        System.out.println("Campus Lost and Found Portal is running.");
+        System.out.println("Open http://localhost:" + PORT + " in your browser.");
+    }
 
-        JButton submit = new JButton("Submit Report");
-        submit.addActionListener(e -> addItem());
+    private void handleRequest(HttpExchange exchange) throws IOException {
+        String path = exchange.getRequestURI().getPath();
+        String method = exchange.getRequestMethod();
 
-        JPanel formPanel = new JPanel(new BorderLayout(8, 8));
-        formPanel.setBackground(new Color(245, 247, 251));
-        formPanel.add(form, BorderLayout.CENTER);
-        JPanel submitPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        submitPanel.setBackground(new Color(245, 247, 251));
-        submitPanel.add(submit);
-        formPanel.add(submitPanel, BorderLayout.SOUTH);
-
-        JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 8));
-        searchPanel.setBackground(Color.WHITE);
-        searchPanel.setBorder(BorderFactory.createTitledBorder("Find an Item"));
-        searchPanel.add(new JLabel("Search name, category or location:"));
-        searchPanel.add(search);
-        JButton find = new JButton("Search");
-        find.addActionListener(e -> refreshTable(search.getText().trim()));
-        searchPanel.add(find);
-        JButton showAll = new JButton("Show All");
-        showAll.addActionListener(e -> {
-            search.setText("");
-            refreshTable("");
-        });
-        searchPanel.add(showAll);
-
-        model = new DefaultTableModel(
-                new String[]{"ID", "Type", "Item", "Category", "Location", "Contact", "Status"}, 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
+        try {
+            if (path.equals("/style.css")) {
+                sendFile(exchange, CSS_FILE, "text/css; charset=UTF-8");
+                return;
             }
-        };
-        table = new JTable(model);
-        table.setRowHeight(25);
-        table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        JScrollPane tableScroll = new JScrollPane(table);
-        tableScroll.setBorder(BorderFactory.createTitledBorder("Lost and Found Records"));
 
-        JButton returned = new JButton("Mark as Returned");
-        returned.addActionListener(e -> markReturned());
-        JPanel bottom = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        bottom.setBackground(new Color(245, 247, 251));
-        bottom.add(returned);
-
-        JPanel center = new JPanel(new BorderLayout(10, 10));
-        center.setBorder(BorderFactory.createEmptyBorder(0, 12, 0, 12));
-        center.setBackground(new Color(245, 247, 251));
-        center.add(formPanel, BorderLayout.NORTH);
-        JPanel records = new JPanel(new BorderLayout(8, 8));
-        records.setBackground(new Color(245, 247, 251));
-        records.add(searchPanel, BorderLayout.NORTH);
-        records.add(tableScroll, BorderLayout.CENTER);
-        center.add(records, BorderLayout.CENTER);
-
-        frame.add(center, BorderLayout.CENTER);
-        frame.add(bottom, BorderLayout.SOUTH);
-        refreshTable("");
-        frame.setVisible(true);
-    }
-
-    private void addField(JPanel panel, String label, JComponent field) {
-        panel.add(new JLabel(label));
-        panel.add(field);
-    }
-
-    private void addItem() {
-        String name = itemName.getText().trim();
-        String itemCategory = category.getText().trim();
-        String place = location.getText().trim();
-        String phone = contact.getText().trim();
-
-        if (name.isEmpty() || itemCategory.isEmpty() || place.isEmpty() || phone.isEmpty()) {
-            JOptionPane.showMessageDialog(null, "Please fill in all fields.");
-            return;
-        }
-
-        int nextId = items.stream().mapToInt(record -> record.id).max().orElse(0) + 1;
-        items.add(new Item(nextId, (String) type.getSelectedItem(), name,
-                itemCategory, place, phone, "Open"));
-
-        if (saveItems()) {
-            itemName.setText("");
-            category.setText("");
-            location.setText("");
-            contact.setText("");
-            search.setText("");
-            refreshTable("");
-            JOptionPane.showMessageDialog(null, "Report submitted successfully!");
+            // Switch selects the action based on the requested website path.
+            switch (path) {
+                case "/":
+                    showHomePage(exchange, "");
+                    break;
+                case "/search":
+                    String keyword = getQueryParameters(exchange).getOrDefault("q", "");
+                    showHomePage(exchange, keyword);
+                    break;
+                case "/report":
+                    if (method.equals("POST")) {
+                        reportItem(exchange);
+                    } else {
+                        redirect(exchange, "/");
+                    }
+                    break;
+                case "/returned":
+                    if (method.equals("POST")) {
+                        markAsReturned(exchange);
+                    } else {
+                        redirect(exchange, "/");
+                    }
+                    break;
+                default:
+                    sendResponse(exchange, 404, "Page not found", "text/plain; charset=UTF-8");
+            }
+        } catch (Exception exception) {
+            sendResponse(exchange, 500,
+                    "Something went wrong. Please check the server terminal.",
+                    "text/plain; charset=UTF-8");
+            System.out.println("Request error: " + exception.getMessage());
         }
     }
 
-    private void refreshTable(String keyword) {
-        model.setRowCount(0);
-        String key = keyword.toLowerCase();
-        for (Item record : items) {
-            boolean matches = record.name.toLowerCase().contains(key)
-                    || record.category.toLowerCase().contains(key)
-                    || record.location.toLowerCase().contains(key);
+    private void showHomePage(HttpExchange exchange, String keyword) throws IOException {
+        String html = Files.readString(HTML_FILE, StandardCharsets.UTF_8);
+        StringBuilder rows = new StringBuilder();
+
+        int visibleCount = 0;
+        int openCount = 0;
+        int returnedCount = 0;
+
+        for (Item item : items) {
+            if (item.status.equals("Open")) {
+                openCount++;
+            } else {
+                returnedCount++;
+            }
+
+            boolean matches = item.name.toLowerCase().contains(keyword.toLowerCase())
+                    || item.category.toLowerCase().contains(keyword.toLowerCase())
+                    || item.location.toLowerCase().contains(keyword.toLowerCase())
+                    || item.type.toLowerCase().contains(keyword.toLowerCase());
+
             if (matches) {
-                model.addRow(new Object[]{record.id, record.type, record.name,
-                        record.category, record.location, record.contact, record.status});
+                visibleCount++;
+                rows.append("<tr>")
+                    .append("<td>").append(item.id).append("</td>")
+                    .append("<td><span class='type ").append(item.type.toLowerCase())
+                    .append("'>").append(escapeHtml(item.type)).append("</span></td>")
+                    .append("<td><strong>").append(escapeHtml(item.name)).append("</strong></td>")
+                    .append("<td>").append(escapeHtml(item.category)).append("</td>")
+                    .append("<td>").append(escapeHtml(item.location)).append("</td>")
+                    .append("<td>").append(escapeHtml(item.contact)).append("</td>")
+                    .append("<td><span class='status ").append(item.status.toLowerCase())
+                    .append("'>").append(escapeHtml(item.status)).append("</span></td>")
+                    .append("<td>");
+
+                if (item.status.equals("Open")) {
+                    rows.append("<form action='/returned' method='post' class='inline-form'>")
+                        .append("<input type='hidden' name='id' value='").append(item.id).append("'>")
+                        .append("<button class='small-button' type='submit'>Mark returned</button>")
+                        .append("</form>");
+                } else {
+                    rows.append("<span class='done-label'>Completed</span>");
+                }
+                rows.append("</td></tr>");
             }
         }
+
+        if (visibleCount == 0) {
+            rows.append("<tr><td colspan='8' class='empty-state'>")
+                .append(keyword.isEmpty() ? "No reports yet. Add the first report above."
+                        : "No matching items found. Try another search.")
+                .append("</td></tr>");
+        }
+
+        html = html.replace("{{ITEM_ROWS}}", rows.toString());
+        html = html.replace("{{TOTAL_COUNT}}", String.valueOf(items.size()));
+        html = html.replace("{{OPEN_COUNT}}", String.valueOf(openCount));
+        html = html.replace("{{RETURNED_COUNT}}", String.valueOf(returnedCount));
+        html = html.replace("{{SEARCH_VALUE}}", escapeHtml(keyword));
+
+        sendResponse(exchange, 200, html, "text/html; charset=UTF-8");
     }
 
-    private void markReturned() {
-        int selectedRow = table.getSelectedRow();
-        if (selectedRow < 0) {
-            JOptionPane.showMessageDialog(null, "Please select a record first.");
+    private void reportItem(HttpExchange exchange) throws IOException {
+        Map<String, String> form = readFormData(exchange);
+        String type = form.getOrDefault("type", "Lost");
+        String name = form.getOrDefault("name", "").trim();
+        String category = form.getOrDefault("category", "").trim();
+        String location = form.getOrDefault("location", "").trim();
+        String contact = form.getOrDefault("contact", "").trim();
+
+        if (name.isEmpty() || category.isEmpty() || location.isEmpty() || contact.isEmpty()) {
+            redirect(exchange, "/?error=empty");
             return;
         }
 
-        int id = (int) model.getValueAt(selectedRow, 0);
-        for (Item record : items) {
-            if (record.id == id) {
-                record.status = "Returned";
-                break;
+        if (!type.equals("Lost") && !type.equals("Found")) {
+            type = "Lost";
+        }
+
+        int nextId = 1;
+        for (Item item : items) {
+            if (item.id >= nextId) {
+                nextId = item.id + 1;
             }
         }
 
+        Item newItem = new Item(nextId, type, name, category, location, contact, "Open");
+        items.add(newItem);
+
         if (saveItems()) {
-            refreshTable(search.getText().trim());
-            JOptionPane.showMessageDialog(null, "Item status updated.");
+            redirect(exchange, "/?success=reported");
+        } else {
+            items.remove(newItem);
+            redirect(exchange, "/?error=save");
         }
+    }
+
+    private void markAsReturned(HttpExchange exchange) throws IOException {
+        Map<String, String> form = readFormData(exchange);
+        String idText = form.getOrDefault("id", "");
+
+        try {
+            int id = Integer.parseInt(idText);
+            for (Item item : items) {
+                if (item.id == id) {
+                    item.status = "Returned";
+                    saveItems();
+                    break;
+                }
+            }
+        } catch (NumberFormatException exception) {
+            System.out.println("Invalid item number.");
+        }
+
+        redirect(exchange, "/");
     }
 
     private void loadItems() {
         if (!Files.exists(DATA_FILE)) {
             return;
         }
+
         try {
             for (String line : Files.readAllLines(DATA_FILE, StandardCharsets.UTF_8)) {
-                if (line.isBlank()) continue;
+                if (line.isBlank()) {
+                    continue;
+                }
+
                 String[] fields = line.split(",", -1);
-                if (fields.length != 7) continue;
-                items.add(new Item(Integer.parseInt(fields[0]),
-                        decode(fields[1]), decode(fields[2]), decode(fields[3]),
-                        decode(fields[4]), decode(fields[5]), decode(fields[6])));
+                if (fields.length == 7) {
+                    Item item = new Item(
+                            Integer.parseInt(fields[0]),
+                            decode(fields[1]), decode(fields[2]), decode(fields[3]),
+                            decode(fields[4]), decode(fields[5]), decode(fields[6]));
+                    items.add(item);
+                }
             }
-        } catch (IOException | IllegalArgumentException ex) {
-            JOptionPane.showMessageDialog(null, "Could not read saved records: " + ex.getMessage());
+        } catch (IOException | IllegalArgumentException exception) {
+            System.out.println("Could not load saved reports: " + exception.getMessage());
         }
     }
 
     private boolean saveItems() {
         List<String> lines = new ArrayList<>();
-        for (Item record : items) {
-            lines.add(record.id + "," + encode(record.type) + "," + encode(record.name)
-                    + "," + encode(record.category) + "," + encode(record.location)
-                    + "," + encode(record.contact) + "," + encode(record.status));
+
+        for (Item item : items) {
+            String line = item.id + "," + encode(item.type) + "," + encode(item.name)
+                    + "," + encode(item.category) + "," + encode(item.location)
+                    + "," + encode(item.contact) + "," + encode(item.status);
+            lines.add(line);
         }
+
         try {
             Files.write(DATA_FILE, lines, StandardCharsets.UTF_8);
             return true;
-        } catch (IOException ex) {
-            JOptionPane.showMessageDialog(null, "Could not save records: " + ex.getMessage());
+        } catch (IOException exception) {
+            System.out.println("Could not save reports: " + exception.getMessage());
             return false;
         }
+    }
+
+    private Map<String, String> readFormData(HttpExchange exchange) throws IOException {
+        String body = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+        return parseParameters(body);
+    }
+
+    private Map<String, String> getQueryParameters(HttpExchange exchange) {
+        String query = exchange.getRequestURI().getRawQuery();
+        return parseParameters(query == null ? "" : query);
+    }
+
+    private Map<String, String> parseParameters(String data) {
+        Map<String, String> values = new LinkedHashMap<>();
+
+        for (String pair : data.split("&")) {
+            if (pair.isEmpty()) {
+                continue;
+            }
+
+            String[] parts = pair.split("=", 2);
+            String key = URLDecoder.decode(parts[0], StandardCharsets.UTF_8);
+            String value = parts.length > 1
+                    ? URLDecoder.decode(parts[1], StandardCharsets.UTF_8) : "";
+            values.put(key, value);
+        }
+        return values;
     }
 
     private String encode(String value) {
@@ -220,6 +284,38 @@ public class Main {
         return new String(Base64.getDecoder().decode(value), StandardCharsets.UTF_8);
     }
 
+    private String escapeHtml(String value) {
+        return value.replace("&", "&amp;")
+                .replace("<", "&lt;")
+                .replace(">", "&gt;")
+                .replace("\"", "&quot;")
+                .replace("'", "&#39;");
+    }
+
+    private void sendFile(HttpExchange exchange, Path file, String contentType) throws IOException {
+        if (!Files.exists(file)) {
+            sendResponse(exchange, 404, "File not found: " + file, "text/plain; charset=UTF-8");
+            return;
+        }
+        sendResponse(exchange, 200, Files.readString(file, StandardCharsets.UTF_8), contentType);
+    }
+
+    private void sendResponse(HttpExchange exchange, int status, String response,
+                              String contentType) throws IOException {
+        byte[] bytes = response.getBytes(StandardCharsets.UTF_8);
+        exchange.getResponseHeaders().set("Content-Type", contentType);
+        exchange.sendResponseHeaders(status, bytes.length);
+        exchange.getResponseBody().write(bytes);
+        exchange.close();
+    }
+
+    private void redirect(HttpExchange exchange, String destination) throws IOException {
+        exchange.getResponseHeaders().set("Location", destination);
+        exchange.sendResponseHeaders(303, -1);
+        exchange.close();
+    }
+
+    // Item is a class. Each report is stored as an Item object.
     private static class Item {
         int id;
         String type;
@@ -239,9 +335,5 @@ public class Main {
             this.contact = contact;
             this.status = status;
         }
-    }
-
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(Main::new);
     }
 }
