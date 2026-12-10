@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Lost & Found Portal</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <header class="hero">
+        <div class="hero-inner">
+            <div class="brand-mark">C</div>
+            <div>
+                <p class="eyebrow">YOUR CAMPUS COMMUNITY</p>
+                <h1>Lost something? <span>Find it here.</span></h1>
+                <p class="hero-copy">A simple place to report lost belongings and help return found items to their owners.</p>
+            </div>
+        </div>
+        <div class="hero-tag">CAMPUS LOST &amp; FOUND</div>
+    </header>
+
+    <main class="container">
+        <section class="stats">
+            <article class="stat-card"><span class="stat-icon">▤</span><div><p>Total reports</p><strong>{{TOTAL_COUNT}}</strong></div></article>
+            <article class="stat-card"><span class="stat-icon amber">⌕</span><div><p>Open reports</p><strong>{{OPEN_COUNT}}</strong></div></article>
+            <article class="stat-card"><span class="stat-icon green">✓</span><div><p>Items returned</p><strong>{{RETURNED_COUNT}}</strong></div></article>
+        </section>
+
+        <section class="content-grid">
+            <section class="panel report-panel">
+                <div class="section-heading">
+                    <div><p class="eyebrow dark">ADD A REPORT</p><h2>Share the details</h2></div>
+                    <span class="heading-icon">＋</span>
+                </div>
+                <p class="muted">Fill in the details so someone can help.</p>
+                <form action="/report" method="post" class="report-form">
+                    <label for="type">Report type</label>
+                    <select id="type" name="type" required>
+                        <option value="Lost">I lost an item</option>
+                        <option value="Found">I found an item</option>
+                    </select>
+
+                    <label for="name">Item name</label>
+                    <input id="name" name="name" type="text" placeholder="e.g. Blue water bottle" required>
+
+                    <label for="category">Category</label>
+                    <select id="category" name="category" required>
+                        <option value="">Choose a category</option>
+                        <option>Electronics</option>
+                        <option>Books &amp; Notes</option>
+                        <option> ID &amp; Cards</option>
+                        <option>Accessories</option>
+                        <option>Clothing</option>
+                        <option>Other</option>
+                    </select>
+
+                    <label for="location">Last seen / found location</label>
+                    <input id="location" name="location" type="text" placeholder="e.g. Library, Block A" required>
+
+                    <label for="contact">Contact details</label>
+                    <input id="contact" name="contact" type="text" placeholder="Email or phone number" required>
+
+                    <button class="primary-button" type="submit">Submit report <span>→</span></button>
+                </form>
+                <p class="privacy-note">Please share only contact details you are comfortable displaying to campus users.</p>
+            </section>
+
+            <section class="panel records-panel">
+                <div class="section-heading records-heading">
+                    <div><p class="eyebrow dark">CAMPUS NOTICEBOARD</p><h2>Recent reports</h2></div>
+                    <span class="record-count">{{TOTAL_COUNT}} reports</span>
+                </div>
+                <form action="/search" method="get" class="search-form">
+                    <span class="search-symbol">⌕</span>
+                    <input type="search" name="q" value="{{SEARCH_VALUE}}" placeholder="Search by item, category, type or location">
+                    <button type="submit">Search</button>
+                </form>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>ID</th><th>Type</th><th>Item</th><th>Category</th><th>Location</th><th>Contact</th><th>Status</th><th>Action</th></tr></thead>
+                        <tbody>{{ITEM_ROWS}}</tbody>
+                    </table>
+                </div>
+                <p class="table-note">When an item is returned to its owner, select “Mark returned” to update its status.</p>
+            </section>
+        </section>
+        <footer>Campus Lost &amp; Found Portal <span>•</span> Helping campus belongings find their way home.</footer>
+    </main>
+</body>
+</html>
