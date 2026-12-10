@@ -31,7 +31,12 @@ class LostFoundPortal {
             processForm(formData);
         }
 
-        String page = makePage();
+        String searchText = "";
+        if (exchange.getRequestURI().getRawQuery() != null) {
+            searchText = getValue(exchange.getRequestURI().getRawQuery(), "search");
+        }
+
+        String page = makePage(searchText);
         byte[] pageBytes = page.getBytes(StandardCharsets.UTF_8);
 
         exchange.getResponseHeaders().set("Content-Type", "text/html; charset=UTF-8");
@@ -103,7 +108,7 @@ class LostFoundPortal {
         return "";
     }
 
-    private String makePage() {
+    private String makePage(String searchText) {
         String searchText = "";
         String html = """
                 <!DOCTYPE html>
