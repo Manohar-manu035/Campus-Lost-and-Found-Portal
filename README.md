@@ -1,38 +1,46 @@
 # Campus Lost and Found Portal
 
-A beginner-friendly website for a college campus. Students can report lost or found items, search reports, and mark an item as returned.
+A beginner-friendly Java console application designed around concepts from VTU 1BCS302 – Object Oriented Programming with Java.
 
 ## Features
-- Report a Lost or Found item
-- View all reported items in a table
-- Search by item name, category, type, or location
-- Mark an item as Returned
-- Save records in a local text file named `items.txt`
-- Responsive HTML and CSS interface
 
-## Technology
-- Java for application logic, classes, objects, methods, conditions, loops, and file handling
-- Java's built-in `HttpServer` to receive website requests (no Spring Boot or external web framework)
-- HTML for the page structure
-- CSS for the page design
+1. Report a lost item.
+2. Report a found item.
+3. View all reports.
+4. Search for an item by name.
+5. Mark an item as returned.
 
-No database server or external Java library is required.
+## Java concepts used
 
-## Run in Visual Studio Code
+- Classes and objects
+- Constructors
+- Encapsulation using private data members and public methods
+- Arrays
+- Methods
+- Inheritance
+- Method overriding
+- Runtime polymorphism
+- if-else conditions
+- switch statement
+- do-while and for loops
+- Exception handling using try-catch
 
-Open the repository folder in VS Code. Open the terminal at the project root and run these commands:
+## Run the program
 
-```powershell
-javac --add-modules jdk.httpserver -d out src\main\java\edu\campus\lostfound\Main.java
-java --add-modules jdk.httpserver -cp out edu.campus.lostfound.Main
+Open a terminal in the repository folder and compile:
+
+```bash
+javac -d out src/main/java/edu/campus/lostfound/Main.java
 ```
 
-Then open this address in your browser:
+Run:
 
+```bash
+java -cp out edu.campus.lostfound.Main
 ```
-http://localhost:8080
-```
 
-Keep the terminal running while using the website. Press `Ctrl + C` in the terminal to stop the server.
+## Important note
 
-The `items.txt` file is created automatically in the project root when the first report is submitted. The HTML and CSS files are in `src/main/resources/static/`.
+This syllabus-focused version runs in the terminal, not in a browser. Reports are held in an array while the program is running. They are cleared when the program exits; file storage and web-server code are intentionally not included because the goal is to focus on the Java concepts in the course.
+
+The existing HTML and CSS files in the repository are not used by this console version.
