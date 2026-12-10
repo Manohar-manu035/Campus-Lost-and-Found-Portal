@@ -109,7 +109,6 @@ class LostFoundPortal {
     }
 
     private String makePage(String searchText) {
-        String searchText = "";
         String html = """
                 <!DOCTYPE html>
                 <html>
@@ -215,18 +214,19 @@ class LostFoundPortal {
                             <h2>All Reports</h2>
                 """;
 
-        // Read the search word from the browser address.
-        String query = "";
-        String requestQuery = "";
-
         html += "<p>Reports are listed below. Search using the box above.</p>";
 
+        int shownCount = 0;
         for (int i = 0; i < itemCount; i++) {
-            html += items[i].makeCard();
+            if (searchText.isEmpty()
+                    || items[i].getName().toLowerCase().contains(searchText.toLowerCase())) {
+                html += items[i].makeCard();
+                shownCount++;
+            }
         }
 
-        if (itemCount == 0) {
-            html += "<p>No reports have been added yet.</p>";
+        if (shownCount == 0) {
+            html += "<p>No matching reports were found.</p>";
         }
 
         html += """
@@ -270,6 +270,10 @@ class Item {
 
     public int getId() {
         return id;
+    }
+
+    public String getName() {
+        return name;
     }
 
     public void markReturned() {
