@@ -1,46 +1,60 @@
 # Campus Lost and Found Portal
 
-A beginner-friendly Java console application designed around concepts from VTU 1BCS302 – Object Oriented Programming with Java.
+A simple browser-based Lost and Found Portal made with Java, HTML and CSS for a beginner-level Java lab project.
 
 ## Features
 
 1. Report a lost item.
 2. Report a found item.
-3. View all reports.
-4. Search for an item by name.
-5. Mark an item as returned.
+3. View submitted reports.
+4. Search reports by item name.
+5. Mark a report as returned.
 
 ## Java concepts used
 
 - Classes and objects
 - Constructors
-- Encapsulation using private data members and public methods
+- Encapsulation
 - Arrays
 - Methods
 - Inheritance
-- Method overriding
-- Runtime polymorphism
 - if-else conditions
-- switch statement
-- do-while and for loops
-- Exception handling using try-catch
+- for loops
+- Exception handling
 
-## Run the program
+## How to run
 
-Open a terminal in the repository folder and compile:
-
-```bash
-javac -d out src/main/java/edu/campus/lostfound/Main.java
-```
-
-Run:
+Open a terminal in the repository folder and compile the Java file:
 
 ```bash
-java -cp out edu.campus.lostfound.Main
+javac --add-modules jdk.httpserver -d out src/main/java/edu/campus/lostfound/Main.java
 ```
 
-## Important note
+Run the program:
 
-This syllabus-focused version runs in the terminal, not in a browser. Reports are held in an array while the program is running. They are cleared when the program exits; file storage and web-server code are intentionally not included because the goal is to focus on the Java concepts in the course.
+```bash
+java --add-modules jdk.httpserver -cp out edu.campus.lostfound.Main
+```
 
-The existing HTML and CSS files in the repository are not used by this console version.
+When the terminal says the portal is running, open this address in your browser:
+
+```
+http://localhost:8000
+```
+
+Keep the terminal open while using the website. Press Ctrl+C in the terminal to stop the server.
+
+## How it works
+
+- HTML creates the forms and page layout.
+- CSS controls the colours, spacing and page design.
+- Java receives the form details and performs the portal operations.
+- The item reports are stored in a Java array while the program is running.
+
+## Note about storage
+
+This beginner version stores reports temporarily in memory. Reports are cleared when the Java program is stopped. Permanent database storage can be added as a separate improvement.
+
+## About the Java web connection
+
+The project uses Java's built-in HTTP server so the browser can send form details to the Java program. The portal's main operations use basic Java classes, objects, constructors, arrays, methods, conditions and loops.
