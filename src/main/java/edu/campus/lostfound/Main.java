@@ -24,15 +24,33 @@ public class Main extends JFrame {
 
     Main() {
         setTitle("Campus Lost and Found Portal");
-        setSize(550, 500);
-        setLayout(new BorderLayout());
+        setSize(650, 520);
+        setLayout(new BorderLayout(10, 10));
+        getContentPane().setBackground(new Color(240, 244, 248));
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
+        JPanel header = new JPanel();
+        header.setBackground(new Color(25, 55, 95));
+
         JLabel title = new JLabel("CAMPUS LOST AND FOUND PORTAL");
-        title.setHorizontalAlignment(JLabel.CENTER);
-        add(title, BorderLayout.NORTH);
+        title.setForeground(Color.WHITE);
+        title.setFont(new Font("Arial", Font.BOLD, 22));
+        header.add(title);
+        add(header, BorderLayout.NORTH);
+
+        area = new JTextArea();
+        area.setEditable(false);
+        area.setFont(new Font("Arial", Font.PLAIN, 15));
+        area.setBackground(Color.WHITE);
+        area.setMargin(new Insets(12, 12, 12, 12));
+
+        JScrollPane scroll = new JScrollPane(area);
+        scroll.setBorder(BorderFactory.createTitledBorder("Item Details"));
+        add(scroll, BorderLayout.CENTER);
 
         JPanel panel = new JPanel(new GridLayout(2, 3, 10, 10));
+        panel.setBackground(new Color(240, 244, 248));
+        panel.setBorder(BorderFactory.createEmptyBorder(5, 12, 12, 12));
 
         JButton lost = new JButton("Report Lost Item");
         JButton found = new JButton("Report Found Item");
@@ -40,17 +58,17 @@ public class Main extends JFrame {
         JButton search = new JButton("Search Item");
         JButton update = new JButton("Mark as Returned");
 
-        panel.add(lost);
-        panel.add(found);
-        panel.add(display);
-        panel.add(search);
-        panel.add(update);
+        JButton buttons[] = {lost, found, display, search, update};
 
-        add(panel, BorderLayout.CENTER);
+        for (int i = 0; i < buttons.length; i++) {
+            buttons[i].setFont(new Font("Arial", Font.BOLD, 13));
+            buttons[i].setBackground(new Color(45, 110, 170));
+            buttons[i].setForeground(Color.WHITE);
+            buttons[i].setFocusPainted(false);
+            panel.add(buttons[i]);
+        }
 
-        area = new JTextArea();
-        area.setEditable(false);
-        add(new JScrollPane(area), BorderLayout.SOUTH);
+        add(panel, BorderLayout.SOUTH);
 
         lost.addActionListener(e -> addItem("Lost"));
         found.addActionListener(e -> addItem("Found"));
@@ -58,6 +76,7 @@ public class Main extends JFrame {
         search.addActionListener(e -> searchItem());
         update.addActionListener(e -> updateStatus());
 
+        setLocationRelativeTo(null);
         setVisible(true);
     }
 
