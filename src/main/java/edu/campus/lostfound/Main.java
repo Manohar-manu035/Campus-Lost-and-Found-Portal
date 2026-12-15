@@ -57,8 +57,9 @@ public class Main extends JFrame {
         JButton display = new JButton("Display Items");
         JButton search = new JButton("Search Item");
         JButton update = new JButton("Mark as Returned");
+        JButton match = new JButton("Match Items");
 
-        JButton buttons[] = {lost, found, display, search, update};
+        JButton buttons[] = {lost, found, display, search, update, match};
 
         for (int i = 0; i < buttons.length; i++) {
             buttons[i].setFont(new Font("Arial", Font.BOLD, 13));
@@ -75,6 +76,7 @@ public class Main extends JFrame {
         display.addActionListener(e -> displayItems());
         search.addActionListener(e -> searchItem());
         update.addActionListener(e -> updateStatus());
+        match.addActionListener(e -> matchItems());
 
         setLocationRelativeTo(null);
         setVisible(true);
@@ -136,6 +138,32 @@ public class Main extends JFrame {
 
         if (!found)
             area.setText("Item Not Found!");
+    }
+
+
+    void matchItems() {
+        area.setText("Possible Matching Items:\n\n");
+        boolean matchFound = false;
+
+        for (int i = 0; i < count; i++) {
+            for (int j = i + 1; j < count; j++) {
+                if (!items[i].type.equals(items[j].type)
+                        && items[i].name.equalsIgnoreCase(items[j].name)
+                        && items[i].location.equalsIgnoreCase(items[j].location)) {
+
+                    area.append("Lost Item ID: " + (items[i].type.equals("Lost") ? items[i].id : items[j].id) + "\n");
+                    area.append("Found Item ID: " + (items[i].type.equals("Found") ? items[i].id : items[j].id) + "\n");
+                    area.append("Item Name: " + items[i].name + "\n");
+                    area.append("Location: " + items[i].location + "\n");
+                    area.append("Please verify before marking as returned.\n\n");
+
+                    matchFound = true;
+                }
+            }
+        }
+
+        if (!matchFound)
+            area.setText("No Matching Items Found!");
     }
 
     void updateStatus() {
