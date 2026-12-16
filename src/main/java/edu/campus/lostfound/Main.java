@@ -2,12 +2,20 @@ package edu.campus.lostfound;
 
 import javax.swing.*;
 import java.awt.*;
-import java.util.ArrayList;
 
+// Interface
+interface ItemOperations {
+    void displayItems();
+    void matchItems();
+}
+
+// Class
 class Item {
-    int id;
-    String name, type, location, status;
+    // Encapsulation: private data members
+    private int id;
+    private String name, type, location, status;
 
+    // Constructor
     Item(int id, String name, String type, String location) {
         this.id = id;
         this.name = name;
@@ -15,10 +23,45 @@ class Item {
         this.location = location;
         status = "Not Returned";
     }
+
+    // Getter methods
+    int getId() {
+        return id;
+    }
+
+    String getName() {
+        return name;
+    }
+
+    String getType() {
+        return type;
+    }
+
+    String getLocation() {
+        return location;
+    }
+
+    String getStatus() {
+        return status;
+    }
+
+    void setStatus(String status) {
+        this.status = status;
+    }
+
+    // Method overriding
+    public String toString() {
+        return "ID: " + id + "\nName: " + name + "\nType: " + type
+                + "\nLocation: " + location + "\nStatus: " + status + "\n\n";
+    }
 }
 
-public class Main extends JFrame {
-    ArrayList<Item> items = new ArrayList<>();
+// Inheritance and interface implementation
+public class Main extends JFrame implements ItemOperations {
+
+    // Array
+    Item items[] = new Item[50];
+    int count = 0;
     JTextArea area;
 
     Main() {
@@ -37,32 +80,44 @@ public class Main extends JFrame {
 
         JPanel panel = new JPanel(new GridLayout(2, 3, 8, 8));
 
-        String names[] = {
-            "Report Lost Item", "Report Found Item", "Display Items",
-            "Search Item", "Mark as Returned", "Match Items"
-        };
+        JButton lost = new JButton("Report Lost Item");
+        JButton found = new JButton("Report Found Item");
+        JButton display = new JButton("Display Items");
+        JButton search = new JButton("Search Item");
+        JButton update = new JButton("Mark as Returned");
+        JButton match = new JButton("Match Items");
 
-        JButton buttons[] = new JButton[6];
-
-        for (int i = 0; i < buttons.length; i++) {
-            buttons[i] = new JButton(names[i]);
-            panel.add(buttons[i]);
-        }
-
+        panel.add(lost);
+        panel.add(found);
+        panel.add(display);
+        panel.add(search);
+        panel.add(update);
+        panel.add(match);
         add(panel, BorderLayout.SOUTH);
 
-        buttons[0].addActionListener(e -> addItem("Lost"));
-        buttons[1].addActionListener(e -> addItem("Found"));
-        buttons[2].addActionListener(e -> displayItems());
-        buttons[3].addActionListener(e -> searchItem());
-        buttons[4].addActionListener(e -> updateStatus());
-        buttons[5].addActionListener(e -> matchItems());
+        lost.addActionListener(e -> addItem());
+        found.addActionListener(e -> addItem("Found"));
+        display.addActionListener(e -> displayItems());
+        search.addActionListener(e -> searchItem());
+        update.addActionListener(e -> updateStatus());
+        match.addActionListener(e -> matchItems());
 
         setLocationRelativeTo(null);
         setVisible(true);
     }
 
+    // Method overloading: no-argument method
+    void addItem() {
+        addItem("Lost");
+    }
+
+    // Method overloading: method with an argument
     void addItem(String type) {
+        if (count == items.length) {
+            JOptionPane.showMessageDialog(this, "Storage is full.");
+            return;
+        }
+
         String name = JOptionPane.showInputDialog("Enter item name:");
         if (name == null || name.trim().isEmpty())
             return;
@@ -71,19 +126,20 @@ public class Main extends JFrame {
         if (location == null || location.trim().isEmpty())
             return;
 
-        int id = items.size() + 1;
-        items.add(new Item(id, name, type, location));
-        JOptionPane.showMessageDialog(this, "Item added successfully!");
+        items[count] = new Item(count + 1, name, type, location);
+        count++;
+        JOptionPane.showMessageDialog(this, "Item added successfully.");
     }
 
-    void displayItems() {
+    // Interface method
+    public void displayItems() {
         area.setText("");
 
-        for (Item item : items) {
-            showItem(item);
+        for (int i = 0; i < count; i++) {
+            area.append(items[i].toString());
         }
 
-        if (items.isEmpty())
+        if (count == 0)
             area.setText("No items available.");
     }
 
@@ -95,9 +151,9 @@ public class Main extends JFrame {
         area.setText("");
         boolean found = false;
 
-        for (Item item : items) {
-            if (item.name.equalsIgnoreCase(name.trim())) {
-                showItem(item);
+        for (int i = 0; i < count; i++) {
+            if (items[i].getName().equalsIgnoreCase(name.trim())) {
+                area.append(items[i].toString());
                 found = true;
             }
         }
@@ -106,22 +162,23 @@ public class Main extends JFrame {
             area.setText("Item not found.");
     }
 
-    void matchItems() {
+    // Interface method
+    public void matchItems() {
         area.setText("Possible Matching Items:\n\n");
         boolean found = false;
 
-        for (int i = 0; i < items.size(); i++) {
-            for (int j = i + 1; j < items.size(); j++) {
-                Item a = items.get(i);
-                Item b = items.get(j);
+        for (int i = 0; i < count; i++) {
+            for (int j = i + 1; j < count; j++) {
+                Item a = items[i];
+                Item b = items[j];
 
-                if (!a.type.equals(b.type)
-                        && a.name.equalsIgnoreCase(b.name)
-                        && a.location.equalsIgnoreCase(b.location)) {
-                    area.append("Lost Item ID: " + (a.type.equals("Lost") ? a.id : b.id) + "\n");
-                    area.append("Found Item ID: " + (a.type.equals("Found") ? a.id : b.id) + "\n");
-                    area.append("Item: " + a.name + "\n");
-                    area.append("Location: " + a.location + "\n\n");
+                if (!a.getType().equals(b.getType())
+                        && a.getName().equalsIgnoreCase(b.getName())
+                        && a.getLocation().equalsIgnoreCase(b.getLocation())) {
+                    area.append("Lost Item ID: " + (a.getType().equals("Lost") ? a.getId() : b.getId()) + "\n");
+                    area.append("Found Item ID: " + (a.getType().equals("Found") ? a.getId() : b.getId()) + "\n");
+                    area.append("Item: " + a.getName() + "\n");
+                    area.append("Location: " + a.getLocation() + "\n\n");
                     found = true;
                 }
             }
@@ -139,9 +196,9 @@ public class Main extends JFrame {
         try {
             int id = Integer.parseInt(input);
 
-            for (Item item : items) {
-                if (item.id == id) {
-                    item.status = "Returned";
+            for (int i = 0; i < count; i++) {
+                if (items[i].getId() == id) {
+                    items[i].setStatus("Returned");
                     JOptionPane.showMessageDialog(this, "Item marked as returned.");
                     return;
                 }
@@ -152,14 +209,6 @@ public class Main extends JFrame {
         } catch (NumberFormatException e) {
             JOptionPane.showMessageDialog(this, "Enter a valid ID.");
         }
-    }
-
-    void showItem(Item item) {
-        area.append("ID: " + item.id + "\n");
-        area.append("Name: " + item.name + "\n");
-        area.append("Type: " + item.type + "\n");
-        area.append("Location: " + item.location + "\n");
-        area.append("Status: " + item.status + "\n\n");
     }
 
     public static void main(String[] args) {
