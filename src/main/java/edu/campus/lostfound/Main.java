@@ -147,27 +147,15 @@ public class Main extends JFrame {
 
         for (int i = 0; i < count; i++) {
             for (int j = i + 1; j < count; j++) {
+                if (!items[i].type.equals(items[j].type)
+                        && items[i].name.equalsIgnoreCase(items[j].name)
+                        && items[i].location.equalsIgnoreCase(items[j].location)) {
 
-                String name1 = items[i].name.toLowerCase().trim();
-                String name2 = items[j].name.toLowerCase().trim();
-
-                boolean sameName = name1.contains(name2) || name2.contains(name1);
-                boolean differentType = !items[i].type.equals(items[j].type);
-
-                if (sameName && differentType) {
-
-                    if (items[i].type.equals("Lost")) {
-                        area.append("Lost Item ID: " + items[i].id + "\n");
-                        area.append("Found Item ID: " + items[j].id + "\n");
-                    } else {
-                        area.append("Lost Item ID: " + items[j].id + "\n");
-                        area.append("Found Item ID: " + items[i].id + "\n");
-                    }
-
-                    area.append("Item Name: " + items[i].name + " / " + items[j].name + "\n");
-                    area.append("Lost Location: " + (items[i].type.equals("Lost") ? items[i].location : items[j].location) + "\n");
-                    area.append("Found Location: " + (items[i].type.equals("Found") ? items[i].location : items[j].location) + "\n");
-                    area.append("Please verify this possible match.\n\n");
+                    area.append("Lost Item ID: " + (items[i].type.equals("Lost") ? items[i].id : items[j].id) + "\n");
+                    area.append("Found Item ID: " + (items[i].type.equals("Found") ? items[i].id : items[j].id) + "\n");
+                    area.append("Item Name: " + items[i].name + "\n");
+                    area.append("Location: " + items[i].location + "\n");
+                    area.append("Please verify before marking as returned.\n\n");
 
                     matchFound = true;
                 }
@@ -175,8 +163,9 @@ public class Main extends JFrame {
         }
 
         if (!matchFound)
-            area.setText("No Possible Matches Found!");
+            area.setText("No Matching Items Found!");
     }
+
     void updateStatus() {
         String input = JOptionPane.showInputDialog("Enter Item ID:");
         if (input == null)
