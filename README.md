@@ -1,60 +1,42 @@
-# Campus Lost and Found Portal
+# Campus Lost and Found System
 
-A simple browser-based Lost and Found Portal made with Java, HTML and CSS for a beginner-level Java lab project.
+A simple Java Swing desktop application for reporting and finding lost items on campus.
 
 ## Features
 
 1. Report a lost item.
 2. Report a found item.
-3. View submitted reports.
-4. Search reports by item name.
-5. Mark a report as returned.
+3. Display all reported items.
+4. Search items by name.
+5. Match lost and found reports using item name and location.
+6. Mark an item as returned.
 
 ## Java concepts used
 
 - Classes and objects
 - Constructors
-- Encapsulation
-- Arrays
-- Methods
+- Method overloading
+- Method overriding
 - Inheritance
-- if-else conditions
-- for loops
+- Arrays
+- Encapsulation
+- Packages
+- Interfaces
+- Loops and conditional statements
 - Exception handling
+- Java Swing and event handling
 
 ## How to run
 
-Open a terminal in the repository folder and compile the Java file:
+Open a terminal in the project folder and run:
 
 ```bash
-javac --add-modules jdk.httpserver -d out src/main/java/edu/campus/lostfound/Main.java
+javac -d target/classes src/main/java/edu/campus/lostfound/Main.java
+java -cp target/classes edu.campus.lostfound.Main
 ```
 
-Run the program:
+The application opens as a desktop window.
 
-```bash
-java --add-modules jdk.httpserver -cp out edu.campus.lostfound.Main
-```
+## Storage
 
-When the terminal says the portal is running, open this address in your browser:
-
-```
-http://localhost:8000
-```
-
-Keep the terminal open while using the website. Press Ctrl+C in the terminal to stop the server.
-
-## How it works
-
-- HTML creates the forms and page layout.
-- CSS controls the colours, spacing and page design.
-- Java receives the form details and performs the portal operations.
-- The item reports are stored in a Java array while the program is running.
-
-## Note about storage
-
-This beginner version stores reports temporarily in memory. Reports are cleared when the Java program is stopped. Permanent database storage can be added as a separate improvement.
-
-## About the Java web connection
-
-The project uses Java's built-in HTTP server so the browser can send form details to the Java program. The portal's main operations use basic Java classes, objects, constructors, arrays, methods, conditions and loops.
+The application stores item reports in an array while it is running. Reports are cleared when the application is closed.
