@@ -2,6 +2,7 @@ package edu.campus.lostfound;
 
 import javax.swing.*;
 import java.awt.*;
+import java.util.ArrayList;
 
 class Item {
     int id;
@@ -17,181 +18,151 @@ class Item {
 }
 
 public class Main extends JFrame {
-
-    Item items[] = new Item[50];
-    int count = 0;
+    ArrayList<Item> items = new ArrayList<>();
     JTextArea area;
 
     Main() {
-        setTitle("Campus Lost and Found Portal");
-        setSize(650, 520);
-        setLayout(new BorderLayout(10, 10));
-        getContentPane().setBackground(new Color(240, 244, 248));
+        setTitle("Campus Lost and Found System");
+        setSize(600, 450);
+        setLayout(new BorderLayout());
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
-        JPanel header = new JPanel();
-        header.setBackground(new Color(25, 55, 95));
-
-        JLabel title = new JLabel("CAMPUS LOST AND FOUND PORTAL");
-        title.setForeground(Color.WHITE);
-        title.setFont(new Font("Arial", Font.BOLD, 22));
-        header.add(title);
-        add(header, BorderLayout.NORTH);
+        JLabel title = new JLabel("CAMPUS LOST AND FOUND SYSTEM", JLabel.CENTER);
+        title.setFont(new Font("Arial", Font.BOLD, 20));
+        add(title, BorderLayout.NORTH);
 
         area = new JTextArea();
         area.setEditable(false);
-        area.setFont(new Font("Arial", Font.PLAIN, 15));
-        area.setBackground(Color.WHITE);
-        area.setMargin(new Insets(12, 12, 12, 12));
+        add(new JScrollPane(area), BorderLayout.CENTER);
 
-        JScrollPane scroll = new JScrollPane(area);
-        scroll.setBorder(BorderFactory.createTitledBorder("Item Details"));
-        add(scroll, BorderLayout.CENTER);
+        JPanel panel = new JPanel(new GridLayout(2, 3, 8, 8));
 
-        JPanel panel = new JPanel(new GridLayout(2, 3, 10, 10));
-        panel.setBackground(new Color(240, 244, 248));
-        panel.setBorder(BorderFactory.createEmptyBorder(5, 12, 12, 12));
+        String names[] = {
+            "Report Lost Item", "Report Found Item", "Display Items",
+            "Search Item", "Mark as Returned", "Match Items"
+        };
 
-        JButton lost = new JButton("Report Lost Item");
-        JButton found = new JButton("Report Found Item");
-        JButton display = new JButton("Display Items");
-        JButton search = new JButton("Search Item");
-        JButton update = new JButton("Mark as Returned");
-        JButton match = new JButton("Match Items");
-
-        JButton buttons[] = {lost, found, display, search, update, match};
+        JButton buttons[] = new JButton[6];
 
         for (int i = 0; i < buttons.length; i++) {
-            buttons[i].setFont(new Font("Arial", Font.BOLD, 13));
-            buttons[i].setBackground(new Color(45, 110, 170));
-            buttons[i].setForeground(Color.WHITE);
-            buttons[i].setFocusPainted(false);
+            buttons[i] = new JButton(names[i]);
             panel.add(buttons[i]);
         }
 
         add(panel, BorderLayout.SOUTH);
 
-        lost.addActionListener(e -> addItem("Lost"));
-        found.addActionListener(e -> addItem("Found"));
-        display.addActionListener(e -> displayItems());
-        search.addActionListener(e -> searchItem());
-        update.addActionListener(e -> updateStatus());
-        match.addActionListener(e -> matchItems());
+        buttons[0].addActionListener(e -> addItem("Lost"));
+        buttons[1].addActionListener(e -> addItem("Found"));
+        buttons[2].addActionListener(e -> displayItems());
+        buttons[3].addActionListener(e -> searchItem());
+        buttons[4].addActionListener(e -> updateStatus());
+        buttons[5].addActionListener(e -> matchItems());
 
         setLocationRelativeTo(null);
         setVisible(true);
     }
 
     void addItem(String type) {
-        if (count == 50) {
-            JOptionPane.showMessageDialog(this, "Storage is Full!");
-            return;
-        }
-
-        String name = JOptionPane.showInputDialog("Enter Item Name:");
+        String name = JOptionPane.showInputDialog("Enter item name:");
         if (name == null || name.trim().isEmpty())
             return;
 
-        String location = JOptionPane.showInputDialog("Enter Location:");
+        String location = JOptionPane.showInputDialog("Enter location:");
         if (location == null || location.trim().isEmpty())
             return;
 
-        items[count] = new Item(count + 1, name, type, location);
-        count++;
-
-        JOptionPane.showMessageDialog(this, "Item Added Successfully!");
+        int id = items.size() + 1;
+        items.add(new Item(id, name, type, location));
+        JOptionPane.showMessageDialog(this, "Item added successfully!");
     }
 
     void displayItems() {
         area.setText("");
 
-        for (int i = 0; i < count; i++) {
-            area.append("ID: " + items[i].id + "\n");
-            area.append("Name: " + items[i].name + "\n");
-            area.append("Type: " + items[i].type + "\n");
-            area.append("Location: " + items[i].location + "\n");
-            area.append("Status: " + items[i].status + "\n\n");
+        for (Item item : items) {
+            showItem(item);
         }
 
-        if (count == 0)
-            area.setText("No Items Available");
+        if (items.isEmpty())
+            area.setText("No items available.");
     }
 
     void searchItem() {
-        String name = JOptionPane.showInputDialog("Enter Item Name:");
+        String name = JOptionPane.showInputDialog("Enter item name:");
         if (name == null)
             return;
 
         area.setText("");
         boolean found = false;
 
-        for (int i = 0; i < count; i++) {
-            if (items[i].name.equalsIgnoreCase(name.trim())) {
-                area.append("ID: " + items[i].id + "\n");
-                area.append("Name: " + items[i].name + "\n");
-                area.append("Type: " + items[i].type + "\n");
-                area.append("Location: " + items[i].location + "\n");
-                area.append("Status: " + items[i].status + "\n\n");
+        for (Item item : items) {
+            if (item.name.equalsIgnoreCase(name.trim())) {
+                showItem(item);
                 found = true;
             }
         }
 
         if (!found)
-            area.setText("Item Not Found!");
+            area.setText("Item not found.");
     }
-
 
     void matchItems() {
         area.setText("Possible Matching Items:\n\n");
-        boolean matchFound = false;
+        boolean found = false;
 
-        for (int i = 0; i < count; i++) {
-            for (int j = i + 1; j < count; j++) {
-                if (!items[i].type.equals(items[j].type)
-                        && items[i].name.equalsIgnoreCase(items[j].name)
-                        && items[i].location.equalsIgnoreCase(items[j].location)) {
+        for (int i = 0; i < items.size(); i++) {
+            for (int j = i + 1; j < items.size(); j++) {
+                Item a = items.get(i);
+                Item b = items.get(j);
 
-                    area.append("Lost Item ID: " + (items[i].type.equals("Lost") ? items[i].id : items[j].id) + "\n");
-                    area.append("Found Item ID: " + (items[i].type.equals("Found") ? items[i].id : items[j].id) + "\n");
-                    area.append("Item Name: " + items[i].name + "\n");
-                    area.append("Location: " + items[i].location + "\n");
-                    area.append("Please verify before marking as returned.\n\n");
-
-                    matchFound = true;
+                if (!a.type.equals(b.type)
+                        && a.name.equalsIgnoreCase(b.name)
+                        && a.location.equalsIgnoreCase(b.location)) {
+                    area.append("Lost Item ID: " + (a.type.equals("Lost") ? a.id : b.id) + "\n");
+                    area.append("Found Item ID: " + (a.type.equals("Found") ? a.id : b.id) + "\n");
+                    area.append("Item: " + a.name + "\n");
+                    area.append("Location: " + a.location + "\n\n");
+                    found = true;
                 }
             }
         }
 
-        if (!matchFound)
-            area.setText("No Matching Items Found!");
+        if (!found)
+            area.setText("No matching items found.");
     }
 
     void updateStatus() {
-        String input = JOptionPane.showInputDialog("Enter Item ID:");
+        String input = JOptionPane.showInputDialog("Enter item ID:");
         if (input == null)
             return;
 
-        int id;
-
         try {
-            id = Integer.parseInt(input);
-        } catch (NumberFormatException e) {
-            JOptionPane.showMessageDialog(this, "Enter a valid ID!");
-            return;
-        }
+            int id = Integer.parseInt(input);
 
-        for (int i = 0; i < count; i++) {
-            if (items[i].id == id) {
-                items[i].status = "Returned";
-                JOptionPane.showMessageDialog(this, "Status Updated!");
-                return;
+            for (Item item : items) {
+                if (item.id == id) {
+                    item.status = "Returned";
+                    JOptionPane.showMessageDialog(this, "Item marked as returned.");
+                    return;
+                }
             }
-        }
 
-        JOptionPane.showMessageDialog(this, "Item Not Found!");
+            JOptionPane.showMessageDialog(this, "Item not found.");
+
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "Enter a valid ID.");
+        }
     }
 
-    public static void main(String args[]) {
+    void showItem(Item item) {
+        area.append("ID: " + item.id + "\n");
+        area.append("Name: " + item.name + "\n");
+        area.append("Type: " + item.type + "\n");
+        area.append("Location: " + item.location + "\n");
+        area.append("Status: " + item.status + "\n\n");
+    }
+
+    public static void main(String[] args) {
         new Main();
     }
 }
